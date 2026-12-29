@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ivan.franchin-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ivan.franchin)
 
-The goal of this project is to play with [`Spring Cloud Stream Event Routing`](https://docs.spring.io/spring-cloud-stream/docs/current/reference/html/spring-cloud-stream.html#_event_routing) and [`CloudEvents`](https://cloudevents.io/). For it, we will implement a producer and consumer of `news` & `alert` events.
+The goal of this project is to play with [`Spring Cloud Stream Event Routing`](https://docs.spring.io/spring-cloud-stream/docs/current/reference/html/spring-cloud-stream.html#_event_routing) and [`CloudEvents`](https://cloudevents.io/). To that end, we will implement a producer and a consumer of `news` & `alert` events.
 
 ## Proof-of-Concepts & Articles
 
@@ -18,9 +18,9 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 - \[**Medium**\] [**Configuring Distributed Tracing with Zipkin in a Kafka Producer and Consumer that uses Spring Cloud Stream**](https://medium.com/@ivangfr/configuring-distributed-tracing-with-zipkin-in-a-kafka-producer-and-consumer-that-uses-spring-cloud-9f1e55468b9e)
 - \[**Medium**\] [**Using Cloudevents in a Kafka Producer and Consumer that uses Spring Cloud Stream**](https://medium.com/@ivangfr/using-cloudevents-in-a-kafka-producer-and-consumer-that-uses-spring-cloud-stream-9c51670b5566)
 
-## Project Diagram
+## Project Overview
 
-![project-diagram](documentation/project-diagram.jpeg)
+![project-overview](documentation/project-overview.png)
 
 ## Applications
 
@@ -44,7 +44,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 ## Prerequisites
 
 - [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher.
-- A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.)
+- A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.).
 
 ## Start Environment
 
@@ -53,7 +53,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
   docker compose up -d
   ```
 
-- Wait for Docker containers to be up and running. To check it, run:
+- Wait for Docker containers to be up and running. To verify, run:
   ```bash
   docker ps -a
   ```
@@ -62,7 +62,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - **producer-service**
 
-  - In a terminal, make sure you are in the `spring-cloud-stream-event-routing-cloudevents` root folder;
+  - In a terminal, make sure you are in the `spring-cloud-stream-event-routing-cloudevents` root folder.
   - Run the command below to start the application:
     ```bash
     ./mvnw clean spring-boot:run --projects producer-service
@@ -70,7 +70,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - **consumer-service**
 
-  - Open a new terminal and navigate to the `spring-cloud-stream-event-routing-cloudevents` root folder
+  - Open a new terminal and navigate to the `spring-cloud-stream-event-routing-cloudevents` root folder.
   - Run the following command to start the application:
     ```bash
     ./mvnw clean spring-boot:run --projects consumer-service
@@ -80,7 +80,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - ### Build Docker Images
 
-  - In a terminal, make sure you are inside the `spring-cloud-stream-event-routing-cloudevents` root folder;
+  - In a terminal, make sure you are inside the `spring-cloud-stream-event-routing-cloudevents` root folder.
   - Run the following script to build the Docker images:
     - JVM
       ```bash
@@ -131,7 +131,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 ## Playing around
 
-In a terminal, submit the following POST requests to `producer-service` and check its logs and the `consumer-service` logs
+In a terminal, submit the following POST requests to `producer-service` and check its logs and the `consumer-service` logs.
 
 > **Note**: [HTTPie](https://httpie.org/) is being used in the calls below.
 
@@ -178,7 +178,7 @@ In a terminal, make sure you are inside the `spring-cloud-stream-event-routing-c
 
 ## Cleanup
 
-To remove the Docker images created by this project, go to a terminal and inside the `spring-cloud-stream-event-routing-cloudevents` root folder, run the following script:
+To remove the Docker images created by this project, go to a terminal and, inside the `spring-cloud-stream-event-routing-cloudevents` root folder, run the following script:
 ```bash
 ./remove-docker-images.sh
 ```
