@@ -3,18 +3,25 @@ services:
   zookeeper:
     image: 'confluentinc/cp-zookeeper:7.9.5'
     container_name: 'zookeeper'
+    restart: 'unless-stopped'
     ports:
       - '2181:2181'
     environment:
       - 'ZOOKEEPER_CLIENT_PORT=2181'
     healthcheck:
-      test: 'echo stat | nc localhost $$ZOOKEEPER_CLIENT_PORT'
+      test: ["CMD-SHELL", "echo stat | nc localhost $$ZOOKEEPER_CLIENT_PORT"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   kafka:
     image: 'confluentinc/cp-kafka:7.9.5'
     container_name: 'kafka'
+    restart: 'unless-stopped'
     depends_on:
-      - 'zookeeper'
+      zookeeper:
+        condition: service_healthy
     ports:
       - '9092:9092'
       - '29092:29092'
@@ -25,15 +32,24 @@ services:
       - 'KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1'
     healthcheck:
       test: [ "CMD", "nc", "-z", "localhost", "9092" ]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   kafdrop:
     image: 'obsidiandynamics/kafdrop:4.3.1'
     container_name: 'kafdrop'
+    restart: 'unless-stopped'
     depends_on:
-      - 'kafka'
+      kafka:
+        condition: service_healthy
     ports:
       - '9000:9000'
     environment:
       - 'KAFKA_BROKERCONNECT=kafka:9092'
     healthcheck:
-      test: 'curl -f http://localhost:9000 || exit 1'
+      test: [ "CMD", "bash", "-c", "echo > /dev/tcp/localhost/9000" ]
+      interval: 3s
+      timeout: 3s
+      retries: 5
