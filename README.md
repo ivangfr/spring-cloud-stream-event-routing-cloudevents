@@ -162,19 +162,38 @@ In a terminal, submit the following POST requests to `producer-service` and chec
   docker compose down -v
   ```
 
-## Running Test Cases
+## Running Tests
 
-In a terminal, make sure you are inside the `spring-cloud-stream-event-routing-cloudevents` root folder:
+- In a terminal, make sure you are inside the `spring-cloud-stream-event-routing-cloudevents` root folder.
 
-- **producer-service**
+- Run the following commands to execute the tests for each module:
+
+  - **producer-service**
+    ```bash
+    ./mvnw clean test --projects producer-service
+    ```
+
+  - **consumer-service**
+    ```bash
+    ./mvnw clean test --projects consumer-service
+    ```
+
+- Alternatively, to run all tests at once:
   ```bash
-  ./mvnw clean test --projects producer-service
+  ./mvnw clean test
   ```
 
-- **consumer-service**
-  ```bash
-  ./mvnw clean test --projects consumer-service
-  ```
+## Code Formatting
+
+To check that the code is properly formatted, run:
+```bash
+./mvnw spotless:check
+```
+
+To automatically format the code, run:
+```bash
+./mvnw spotless:apply
+```
 
 ## Cleanup
 

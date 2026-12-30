@@ -1,4 +1,3 @@
 package com.ivanfranchin.consumerservice.news.event;
 
-public interface NewsEvent {
-}
+public interface NewsEvent {}

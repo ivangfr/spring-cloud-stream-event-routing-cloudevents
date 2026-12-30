@@ -12,24 +12,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class NewsEventEmitter {
 
-    private static final Logger log = LoggerFactory.getLogger(NewsEventEmitter.class);
+  private static final Logger log = LoggerFactory.getLogger(NewsEventEmitter.class);
 
-    private final StreamBridge streamBridge;
+  private final StreamBridge streamBridge;
 
-    public NewsEventEmitter(StreamBridge streamBridge) {
-        this.streamBridge = streamBridge;
-    }
+  public NewsEventEmitter(StreamBridge streamBridge) {
+    this.streamBridge = streamBridge;
+  }
 
-    @Value("${spring.cloud.stream.bindings.news-out-0.destination}")
-    private String newsKafkaTopic;
+  @Value("${spring.cloud.stream.bindings.news-out-0.destination}")
+  private String newsKafkaTopic;
 
-    public Message<NewsEvent> send(String key, NewsEvent newsEvent) {
-        Message<NewsEvent> message = CloudEventMessageBuilder.withData(newsEvent)
-                .setHeader("partitionKey", key)
-                .build();
+  public Message<NewsEvent> send(String key, NewsEvent newsEvent) {
+    Message<NewsEvent> message =
+        CloudEventMessageBuilder.withData(newsEvent).setHeader("partitionKey", key).build();
 
-        streamBridge.send("news-out-0", message);
-        log.info("Sent message '{}' to topic '{}'", message, newsKafkaTopic);
-        return message;
-    }
+    streamBridge.send("news-out-0", message);
+    log.info("Sent message '{}' to topic '{}'", message, newsKafkaTopic);
+    return message;
+  }
 }

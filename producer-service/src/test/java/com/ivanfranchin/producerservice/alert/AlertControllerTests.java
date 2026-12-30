@@ -1,0 +1,68 @@
+package com.ivanfranchin.producerservice.alert;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.ivanfranchin.producerservice.alert.dto.CreateEarthquakeAlertRequest;
+import com.ivanfranchin.producerservice.alert.dto.CreateWeatherAlertRequest;
+import com.ivanfranchin.producerservice.alert.event.EarthquakeAlert;
+import com.ivanfranchin.producerservice.alert.event.WeatherAlert;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
+
+@ExtendWith(SpringExtension.class)
+@WebFluxTest(AlertController.class)
+class AlertControllerTests {
+
+  @Autowired private WebTestClient webTestClient;
+
+  @MockitoBean private AlertEventEmitter alertEventEmitter;
+
+  @Test
+  void testCreateEarthquakeAlert() {
+    CreateEarthquakeAlertRequest request = new CreateEarthquakeAlertRequest(2.1, 1.0, -1.0);
+
+    webTestClient
+        .post()
+        .uri(BASE_URL + "/earthquake")
+        .accept(MediaType.APPLICATION_JSON)
+        .body(Mono.just(request), CreateEarthquakeAlertRequest.class)
+        .exchange()
+        .expectStatus()
+        .isCreated()
+        .expectBody(EarthquakeAlert.class)
+        .value(response -> {
+          assertThat(response.id()).isNotNull();
+          assertThat(response.richterScale()).isEqualTo(request.richterScale());
+          assertThat(response.epicenterLat()).isEqualTo(request.epicenterLat());
+          assertThat(response.epicenterLon()).isEqualTo(request.epicenterLon());
+        });
+  }
+
+  @Test
+  void testCreateWeatherAlert() {
+    CreateWeatherAlertRequest request = new CreateWeatherAlertRequest("message");
+
+    webTestClient
+        .post()
+        .uri(BASE_URL + "/weather")
+        .accept(MediaType.APPLICATION_JSON)
+        .body(Mono.just(request), CreateWeatherAlertRequest.class)
+        .exchange()
+        .expectStatus()
+        .isCreated()
+        .expectBody(WeatherAlert.class)
+        .value(response -> {
+          assertThat(response.id()).isNotNull();
+          assertThat(response.message()).isEqualTo(request.message());
+        });
+  }
+
+  private static final String BASE_URL = "/api/alerts";
+}
