@@ -10,7 +10,7 @@
     </parent>
     <artifactId>producer-service</artifactId>
     <name>producer-service</name>
-    <description>Demo project for Spring Boot</description>
+    <description/>
     <url/>
     <licenses>
         <license/>
@@ -25,8 +25,8 @@
         <url/>
     </scm>
     <properties>
-        <spring-cloud.version>2025.1.0</spring-cloud.version>
-        <cloudevents.version>4.0.1</cloudevents.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
+        <cloudevents.version>5.1.0</cloudevents.version>
     </properties>
     <dependencies>
         <dependency>
