@@ -14,6 +14,7 @@ import org.springframework.messaging.Message;
 public class MessageRoutingConfig {
 
   private static final Logger log = LoggerFactory.getLogger(MessageRoutingConfig.class);
+  private static final String UNKNOWN_EVENT = "unknownEvent";
 
   private final AppConfigurationProperties appConfigurationProperties;
 
@@ -27,8 +28,8 @@ public class MessageRoutingConfig {
       @Override
       public String routingResult(Message<?> message) {
         return appConfigurationProperties
-            .getRoutingMap()
-            .getOrDefault(CloudEventMessageUtils.getType(message), "unknownEvent");
+            .routingMap()
+            .getOrDefault(CloudEventMessageUtils.getType(message), UNKNOWN_EVENT);
       }
     };
   }

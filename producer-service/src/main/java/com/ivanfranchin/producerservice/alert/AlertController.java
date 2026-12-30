@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/alerts")
@@ -26,20 +25,19 @@ public class AlertController {
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping("/earthquake")
-  public Mono<EarthquakeAlert> createEarthquakeAlert(
+  public EarthquakeAlert createEarthquakeAlert(
       @Valid @RequestBody CreateEarthquakeAlertRequest request) {
     EarthquakeAlert earthquakeAlert = request.toDomain(getId());
     alertEventEmitter.send(earthquakeAlert.id(), earthquakeAlert);
-    return Mono.just(earthquakeAlert);
+    return earthquakeAlert;
   }
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping("/weather")
-  public Mono<WeatherAlert> createWeatherAlert(
-      @Valid @RequestBody CreateWeatherAlertRequest request) {
+  public WeatherAlert createWeatherAlert(@Valid @RequestBody CreateWeatherAlertRequest request) {
     WeatherAlert weatherAlert = request.toDomain(getId());
     alertEventEmitter.send(weatherAlert.id(), weatherAlert);
-    return Mono.just(weatherAlert);
+    return weatherAlert;
   }
 
   private String getId() {

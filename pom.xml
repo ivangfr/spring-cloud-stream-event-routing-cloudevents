@@ -29,8 +29,16 @@
     </scm>
     <properties>
         <java.version>25</java.version>
+        <cloudevents.version>5.1.0</cloudevents.version>
         <spotless.version>3.12.0</spotless.version>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>io.cloudevents</groupId>
+            <artifactId>cloudevents-core</artifactId>
+            <version>${cloudevents.version}</version>
+        </dependency>
+    </dependencies>
     <modules>
         <module>producer-service</module>
         <module>consumer-service</module>

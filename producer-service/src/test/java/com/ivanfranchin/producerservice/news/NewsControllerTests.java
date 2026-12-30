@@ -10,42 +10,34 @@ import com.ivanfranchin.producerservice.news.dto.CreateRAINewsRequest;
 import com.ivanfranchin.producerservice.news.event.CNNNewsCreated;
 import com.ivanfranchin.producerservice.news.event.DWNewsCreated;
 import com.ivanfranchin.producerservice.news.event.RAINewsCreated;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Mono;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
 
-@ExtendWith(SpringExtension.class)
-@WebFluxTest(NewsController.class)
+@WebMvcTest(NewsController.class)
 class NewsControllerTests {
 
-  @Autowired private WebTestClient webTestClient;
+  @Autowired private MockMvcTester mockMvc;
+
+  @Autowired private JsonMapper jsonMapper;
 
   @MockitoBean private NewsEventEmitter newsEventEmitter;
 
   @Test
-  void testCreateCNNNews() {
+  void testCreateCNNNews() throws Exception {
     CreateCNNNewsRequest request = new CreateCNNNewsRequest("title");
-    AtomicReference<CNNNewsCreated> responseRef = new AtomicReference<>();
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/cnn")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateCNNNewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .expectBody(CNNNewsCreated.class)
-        .value(responseRef::set);
+    MvcTestResult result = post(BASE_URL + "/cnn", request);
+    assertThat(result).hasStatus(HttpStatus.CREATED);
 
-    CNNNewsCreated response = responseRef.get();
+    CNNNewsCreated response =
+        jsonMapper.readValue(result.getResponse().getContentAsString(), CNNNewsCreated.class);
     assertThat(response).isNotNull();
     assertThat(response.id()).isNotBlank();
     assertThat(response.title()).isEqualTo(request.title());
@@ -53,22 +45,14 @@ class NewsControllerTests {
   }
 
   @Test
-  void testCreateDWNews() {
+  void testCreateDWNews() throws Exception {
     CreateDWNewsRequest request = new CreateDWNewsRequest("titel");
-    AtomicReference<DWNewsCreated> responseRef = new AtomicReference<>();
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/dw")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateDWNewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .expectBody(DWNewsCreated.class)
-        .value(responseRef::set);
+    MvcTestResult result = post(BASE_URL + "/dw", request);
+    assertThat(result).hasStatus(HttpStatus.CREATED);
 
-    DWNewsCreated response = responseRef.get();
+    DWNewsCreated response =
+        jsonMapper.readValue(result.getResponse().getContentAsString(), DWNewsCreated.class);
     assertThat(response).isNotNull();
     assertThat(response.id()).isNotBlank();
     assertThat(response.titel()).isEqualTo(request.titel());
@@ -76,22 +60,14 @@ class NewsControllerTests {
   }
 
   @Test
-  void testCreateRAINews() {
+  void testCreateRAINews() throws Exception {
     CreateRAINewsRequest request = new CreateRAINewsRequest("titolo");
-    AtomicReference<RAINewsCreated> responseRef = new AtomicReference<>();
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/rai")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateRAINewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .expectBody(RAINewsCreated.class)
-        .value(responseRef::set);
+    MvcTestResult result = post(BASE_URL + "/rai", request);
+    assertThat(result).hasStatus(HttpStatus.CREATED);
 
-    RAINewsCreated response = responseRef.get();
+    RAINewsCreated response =
+        jsonMapper.readValue(result.getResponse().getContentAsString(), RAINewsCreated.class);
     assertThat(response).isNotNull();
     assertThat(response.id()).isNotBlank();
     assertThat(response.titolo()).isEqualTo(request.titolo());
@@ -99,51 +75,43 @@ class NewsControllerTests {
   }
 
   @Test
-  void testCreateCNNNewsWithBlankTitle() {
+  void testCreateCNNNewsWithBlankTitle() throws Exception {
     CreateCNNNewsRequest request = new CreateCNNNewsRequest(" ");
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/cnn")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateCNNNewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/cnn", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(newsEventEmitter);
   }
 
   @Test
-  void testCreateDWNewsWithBlankTitel() {
+  void testCreateDWNewsWithBlankTitel() throws Exception {
     CreateDWNewsRequest request = new CreateDWNewsRequest(" ");
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/dw")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateDWNewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/dw", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(newsEventEmitter);
   }
 
   @Test
-  void testCreateRAINewsWithBlankTitolo() {
+  void testCreateRAINewsWithBlankTitolo() throws Exception {
     CreateRAINewsRequest request = new CreateRAINewsRequest(" ");
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/rai")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateRAINewsRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/rai", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(newsEventEmitter);
+  }
+
+  private MvcTestResult post(String url, Object body) throws Exception {
+    return mockMvc
+        .post()
+        .uri(url)
+        .accept(MediaType.APPLICATION_JSON)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(jsonMapper.writeValueAsString(body))
+        .exchange();
   }
 
   private static final String BASE_URL = "/api/news";

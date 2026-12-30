@@ -8,42 +8,34 @@ import com.ivanfranchin.producerservice.alert.dto.CreateEarthquakeAlertRequest;
 import com.ivanfranchin.producerservice.alert.dto.CreateWeatherAlertRequest;
 import com.ivanfranchin.producerservice.alert.event.EarthquakeAlert;
 import com.ivanfranchin.producerservice.alert.event.WeatherAlert;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.web.reactive.server.WebTestClient;
-import reactor.core.publisher.Mono;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
 
-@ExtendWith(SpringExtension.class)
-@WebFluxTest(AlertController.class)
+@WebMvcTest(AlertController.class)
 class AlertControllerTests {
 
-  @Autowired private WebTestClient webTestClient;
+  @Autowired private MockMvcTester mockMvc;
+
+  @Autowired private JsonMapper jsonMapper;
 
   @MockitoBean private AlertEventEmitter alertEventEmitter;
 
   @Test
-  void testCreateEarthquakeAlert() {
+  void testCreateEarthquakeAlert() throws Exception {
     CreateEarthquakeAlertRequest request = new CreateEarthquakeAlertRequest(2.1, 1.0, -1.0);
-    AtomicReference<EarthquakeAlert> responseRef = new AtomicReference<>();
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/earthquake")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateEarthquakeAlertRequest.class)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .expectBody(EarthquakeAlert.class)
-        .value(responseRef::set);
+    MvcTestResult result = post(BASE_URL + "/earthquake", request);
+    assertThat(result).hasStatus(HttpStatus.CREATED);
 
-    EarthquakeAlert response = responseRef.get();
+    EarthquakeAlert response =
+        jsonMapper.readValue(result.getResponse().getContentAsString(), EarthquakeAlert.class);
     assertThat(response).isNotNull();
     assertThat(response.id()).isNotBlank();
     assertThat(response.richterScale()).isEqualTo(request.richterScale());
@@ -53,22 +45,14 @@ class AlertControllerTests {
   }
 
   @Test
-  void testCreateWeatherAlert() {
+  void testCreateWeatherAlert() throws Exception {
     CreateWeatherAlertRequest request = new CreateWeatherAlertRequest("message");
-    AtomicReference<WeatherAlert> responseRef = new AtomicReference<>();
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/weather")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateWeatherAlertRequest.class)
-        .exchange()
-        .expectStatus()
-        .isCreated()
-        .expectBody(WeatherAlert.class)
-        .value(responseRef::set);
+    MvcTestResult result = post(BASE_URL + "/weather", request);
+    assertThat(result).hasStatus(HttpStatus.CREATED);
 
-    WeatherAlert response = responseRef.get();
+    WeatherAlert response =
+        jsonMapper.readValue(result.getResponse().getContentAsString(), WeatherAlert.class);
     assertThat(response).isNotNull();
     assertThat(response.id()).isNotBlank();
     assertThat(response.message()).isEqualTo(request.message());
@@ -76,51 +60,53 @@ class AlertControllerTests {
   }
 
   @Test
-  void testCreateEarthquakeAlertWithInvalidRichterScale() {
+  void testCreateEarthquakeAlertWithInvalidRichterScale() throws Exception {
     CreateEarthquakeAlertRequest request = new CreateEarthquakeAlertRequest(0.5, 1.0, -1.0);
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/earthquake")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateEarthquakeAlertRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/earthquake", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(alertEventEmitter);
   }
 
   @Test
-  void testCreateEarthquakeAlertWithNullEpicenterLat() {
+  void testCreateEarthquakeAlertWithNullRichterScale() throws Exception {
+    CreateEarthquakeAlertRequest request = new CreateEarthquakeAlertRequest(null, 1.0, -1.0);
+
+    MvcTestResult result = post(BASE_URL + "/earthquake", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+
+    verifyNoInteractions(alertEventEmitter);
+  }
+
+  @Test
+  void testCreateEarthquakeAlertWithNullEpicenterLat() throws Exception {
     CreateEarthquakeAlertRequest request = new CreateEarthquakeAlertRequest(2.1, null, -1.0);
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/earthquake")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateEarthquakeAlertRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/earthquake", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(alertEventEmitter);
   }
 
   @Test
-  void testCreateWeatherAlertWithBlankMessage() {
+  void testCreateWeatherAlertWithBlankMessage() throws Exception {
     CreateWeatherAlertRequest request = new CreateWeatherAlertRequest(" ");
 
-    webTestClient
-        .post()
-        .uri(BASE_URL + "/weather")
-        .accept(MediaType.APPLICATION_JSON)
-        .body(Mono.just(request), CreateWeatherAlertRequest.class)
-        .exchange()
-        .expectStatus()
-        .isBadRequest();
+    MvcTestResult result = post(BASE_URL + "/weather", request);
+    assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
 
     verifyNoInteractions(alertEventEmitter);
+  }
+
+  private MvcTestResult post(String url, Object body) throws Exception {
+    return mockMvc
+        .post()
+        .uri(url)
+        .accept(MediaType.APPLICATION_JSON)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(jsonMapper.writeValueAsString(body))
+        .exchange();
   }
 
   private static final String BASE_URL = "/api/alerts";

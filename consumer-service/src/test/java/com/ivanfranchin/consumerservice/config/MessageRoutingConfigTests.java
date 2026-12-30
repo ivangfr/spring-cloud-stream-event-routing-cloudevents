@@ -33,10 +33,10 @@ class MessageRoutingConfigTests {
 
   @Test
   void testRoutingKnownEvents() {
-    assertThat(appConfigurationProperties.getRoutingMap()).hasSize(5);
+    assertThat(appConfigurationProperties.routingMap()).hasSize(5);
 
     appConfigurationProperties
-        .getRoutingMap()
+        .routingMap()
         .forEach((eventType, expectedFunction) -> {
           Message<String> message =
               CloudEventMessageBuilder.withData("payload").setType(eventType).build();
@@ -47,9 +47,7 @@ class MessageRoutingConfigTests {
   @Test
   void testRoutingUnknownEvent() {
     Message<String> message =
-        CloudEventMessageBuilder.withData("payload")
-            .setType("com.ivanfranchin.producerservice.UnknownEvent")
-            .build();
+        CloudEventMessageBuilder.withData("payload").setType(UNKNOWN_EVENT_TYPE).build();
 
     assertThat(messageRoutingCallback.routingResult(message)).isEqualTo("unknownEvent");
   }
@@ -65,7 +63,7 @@ class MessageRoutingConfigTests {
   void testUnknownEvent(CapturedOutput output) {
     Message<String> alertEventMessage =
         CloudEventMessageBuilder.withData("Unknown Event")
-            .setType("com.ivanfranchin.producerservice.UnknownEvent")
+            .setType(UNKNOWN_EVENT_TYPE)
             .setHeader(PARTITION_KEY, "id")
             .build();
 
@@ -77,4 +75,5 @@ class MessageRoutingConfigTests {
 
   private static final String DESTINATION_NAME = "news.events";
   private static final String PARTITION_KEY = "partitionKey";
+  private static final String UNKNOWN_EVENT_TYPE = "com.ivanfranchin.producerservice.UnknownEvent";
 }

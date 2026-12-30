@@ -2,19 +2,14 @@ package com.ivanfranchin.consumerservice.properties;
 
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
-@Configuration
 @ConfigurationProperties(prefix = "app")
-public class AppConfigurationProperties {
+public record AppConfigurationProperties(Map<String, String> routingMap) {
 
-  private Map<String, String> routingMap;
-
-  public Map<String, String> getRoutingMap() {
-    return routingMap;
-  }
-
-  public void setRoutingMap(Map<String, String> routingMap) {
-    this.routingMap = routingMap;
+  public AppConfigurationProperties {
+    if (routingMap == null || routingMap.isEmpty()) {
+      throw new IllegalArgumentException("app.routing-map must not be null or empty");
+    }
+    routingMap = Map.copyOf(routingMap);
   }
 }

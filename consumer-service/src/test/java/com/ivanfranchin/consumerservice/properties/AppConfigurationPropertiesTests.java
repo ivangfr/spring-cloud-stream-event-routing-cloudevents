@@ -1,6 +1,7 @@
 package com.ivanfranchin.consumerservice.properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ivanfranchin.consumerservice.ConsumerServiceApplication;
 import java.util.Map;
@@ -21,7 +22,7 @@ class AppConfigurationPropertiesTests {
 
   @Test
   void testRoutingMapBinding() {
-    assertThat(appConfigurationProperties.getRoutingMap())
+    assertThat(appConfigurationProperties.routingMap())
         .containsExactlyInAnyOrderEntriesOf(
             Map.of(
                 "com.ivanfranchin.producerservice.alert.event.EarthquakeAlert", "earthquakeAlert",
@@ -29,5 +30,19 @@ class AppConfigurationPropertiesTests {
                 "com.ivanfranchin.producerservice.news.event.CNNNewsCreated", "cnnNewsCreated",
                 "com.ivanfranchin.producerservice.news.event.DWNewsCreated", "dwNewsCreated",
                 "com.ivanfranchin.producerservice.news.event.RAINewsCreated", "raiNewsCreated"));
+  }
+
+  @Test
+  void testRoutingMapIsImmutable() {
+    assertThatThrownBy(() -> appConfigurationProperties.routingMap().put("foo", "bar"))
+        .isInstanceOf(UnsupportedOperationException.class);
+  }
+
+  @Test
+  void testRoutingMapMustNotBeNullOrEmpty() {
+    assertThatThrownBy(() -> new AppConfigurationProperties(null))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new AppConfigurationProperties(Map.of()))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 }

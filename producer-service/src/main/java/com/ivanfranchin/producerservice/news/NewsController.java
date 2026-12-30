@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/news")
@@ -28,26 +27,26 @@ public class NewsController {
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping("/cnn")
-  public Mono<CNNNewsCreated> createCNNNews(@Valid @RequestBody CreateCNNNewsRequest request) {
+  public CNNNewsCreated createCNNNews(@Valid @RequestBody CreateCNNNewsRequest request) {
     CNNNewsCreated cnnNewsCreated = request.toDomain(getId());
     newsEventEmitter.send(cnnNewsCreated.id(), cnnNewsCreated);
-    return Mono.just(cnnNewsCreated);
+    return cnnNewsCreated;
   }
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping("/dw")
-  public Mono<DWNewsCreated> createDWNews(@Valid @RequestBody CreateDWNewsRequest request) {
+  public DWNewsCreated createDWNews(@Valid @RequestBody CreateDWNewsRequest request) {
     DWNewsCreated dwNewsCreated = request.toDomain(getId());
     newsEventEmitter.send(dwNewsCreated.id(), dwNewsCreated);
-    return Mono.just(dwNewsCreated);
+    return dwNewsCreated;
   }
 
   @ResponseStatus(HttpStatus.CREATED)
-  @PostMapping("rai")
-  public Mono<RAINewsCreated> createRAINews(@Valid @RequestBody CreateRAINewsRequest request) {
+  @PostMapping("/rai")
+  public RAINewsCreated createRAINews(@Valid @RequestBody CreateRAINewsRequest request) {
     RAINewsCreated raiNewsCreated = request.toDomain(getId());
     newsEventEmitter.send(raiNewsCreated.id(), raiNewsCreated);
-    return Mono.just(raiNewsCreated);
+    return raiNewsCreated;
   }
 
   private String getId() {
