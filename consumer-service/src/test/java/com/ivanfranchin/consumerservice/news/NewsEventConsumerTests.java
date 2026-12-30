@@ -2,6 +2,7 @@ package com.ivanfranchin.consumerservice.news;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ivanfranchin.consumerservice.ConsumerServiceApplication;
 import com.ivanfranchin.consumerservice.news.event.CNNNewsCreated;
 import com.ivanfranchin.consumerservice.news.event.DWNewsCreated;
 import com.ivanfranchin.consumerservice.news.event.NewsEvent;
@@ -19,7 +20,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.messaging.Message;
 
 @ExtendWith(OutputCaptureExtension.class)
-@SpringBootTest
+@SpringBootTest(
+    classes = ConsumerServiceApplication.class,
+    webEnvironment = SpringBootTest.WebEnvironment.NONE,
+    properties = "spring.jmx.enabled=false")
 @Import(TestChannelBinderConfiguration.class)
 class NewsEventConsumerTests {
 
@@ -38,6 +42,7 @@ class NewsEventConsumerTests {
 
     assertThat(output).contains("Received news created message from CNN!");
     assertThat(output).contains("PAYLOAD: CNNNewsCreated[id=id, title=title]");
+    assertThat(output).doesNotContain("Received unknown event!");
   }
 
   @Test
@@ -53,6 +58,7 @@ class NewsEventConsumerTests {
 
     assertThat(output).contains("Erhaltene Nachrichten erstellte Nachricht von DW!");
     assertThat(output).contains("PAYLOAD: DWNewsCreated[id=id, titel=titel]");
+    assertThat(output).doesNotContain("Received unknown event!");
   }
 
   @Test
@@ -68,6 +74,7 @@ class NewsEventConsumerTests {
 
     assertThat(output).contains("Ricevuta notizia creata messaggio da RAI!");
     assertThat(output).contains("PAYLOAD: RAINewsCreated[id=id, titolo=titolo]");
+    assertThat(output).doesNotContain("Received unknown event!");
   }
 
   private static final String DESTINATION_NAME = "news.events";

@@ -1,25 +1,26 @@
 package com.ivanfranchin.producerservice.news;
 
+import static com.ivanfranchin.producerservice.CloudEventAssertions.PARTITION_KEY;
+import static com.ivanfranchin.producerservice.CloudEventAssertions.assertCloudEvent;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ivanfranchin.producerservice.ProducerServiceApplication;
 import com.ivanfranchin.producerservice.news.event.CNNNewsCreated;
 import com.ivanfranchin.producerservice.news.event.DWNewsCreated;
+import com.ivanfranchin.producerservice.news.event.NewsEvent;
 import com.ivanfranchin.producerservice.news.event.RAINewsCreated;
-import java.io.IOException;
-import java.net.URI;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.function.cloudevent.CloudEventMessageUtils;
 import org.springframework.cloud.stream.binder.test.OutputDestination;
 import org.springframework.cloud.stream.binder.test.TestChannelBinderConfiguration;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
 import org.springframework.messaging.Message;
-import org.springframework.messaging.MessageHeaders;
 import tools.jackson.databind.json.JsonMapper;
 
-@SpringBootTest
+@SpringBootTest(
+    classes = ProducerServiceApplication.class,
+    webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import(TestChannelBinderConfiguration.class)
 class NewsEventEmitterTests {
 
@@ -30,76 +31,52 @@ class NewsEventEmitterTests {
   @Autowired private JsonMapper jsonMapper;
 
   @Test
-  void testSendCNNNewsCreated() throws IOException {
+  void testSendCNNNewsCreated() {
     CNNNewsCreated cnnNewsCreated = new CNNNewsCreated("id", "title");
-    newsEventEmitter.send(cnnNewsCreated.id(), cnnNewsCreated);
 
-    Message<byte[]> outputMessage = outputDestination.receive(0, "news.events");
+    Message<NewsEvent> sentMessage = newsEventEmitter.send(cnnNewsCreated.id(), cnnNewsCreated);
+    assertThat(sentMessage).isNotNull();
+    assertThat(sentMessage.getPayload()).isEqualTo(cnnNewsCreated);
+    assertThat(sentMessage.getHeaders().get(PARTITION_KEY)).isEqualTo("id");
 
-    MessageHeaders headers = outputMessage.getHeaders();
-    assertThat(headers.get(MessageHeaders.CONTENT_TYPE))
-        .isEqualTo(MediaType.APPLICATION_JSON_VALUE);
-    assertThat(headers.get(PARTITION_KEY)).isEqualTo("id");
-
-    assertThat(CloudEventMessageUtils.getSource(outputMessage)).isEqualTo(SOURCE_URI);
-    assertThat(CloudEventMessageUtils.getSpecVersion(outputMessage)).isEqualTo(VERSION_1_0);
-    assertThat(CloudEventMessageUtils.getType(outputMessage))
-        .isEqualTo(CNNNewsCreated.class.getName());
-    assertThat(CloudEventMessageUtils.getId(outputMessage)).isNotNull();
+    Message<byte[]> outputMessage = outputDestination.receive(0, BINDING_NAME);
+    assertCloudEvent(outputMessage, CNNNewsCreated.class, "id");
 
     CNNNewsCreated payload = jsonMapper.readValue(outputMessage.getPayload(), CNNNewsCreated.class);
-    assertThat(payload.id()).isEqualTo(cnnNewsCreated.id());
-    assertThat(payload.title()).isEqualTo(cnnNewsCreated.title());
+    assertThat(payload).isEqualTo(cnnNewsCreated);
   }
 
   @Test
-  void testSendDWNewsCreated() throws IOException {
+  void testSendDWNewsCreated() {
     DWNewsCreated dwNewsCreated = new DWNewsCreated("id", "titel");
-    newsEventEmitter.send(dwNewsCreated.id(), dwNewsCreated);
+
+    Message<NewsEvent> sentMessage = newsEventEmitter.send(dwNewsCreated.id(), dwNewsCreated);
+    assertThat(sentMessage).isNotNull();
+    assertThat(sentMessage.getPayload()).isEqualTo(dwNewsCreated);
+    assertThat(sentMessage.getHeaders().get(PARTITION_KEY)).isEqualTo("id");
 
     Message<byte[]> outputMessage = outputDestination.receive(0, BINDING_NAME);
-
-    MessageHeaders headers = outputMessage.getHeaders();
-    assertThat(headers.get(MessageHeaders.CONTENT_TYPE))
-        .isEqualTo(MediaType.APPLICATION_JSON_VALUE);
-    assertThat(headers.get(PARTITION_KEY)).isEqualTo("id");
-
-    assertThat(CloudEventMessageUtils.getSource(outputMessage)).isEqualTo(SOURCE_URI);
-    assertThat(CloudEventMessageUtils.getSpecVersion(outputMessage)).isEqualTo(VERSION_1_0);
-    assertThat(CloudEventMessageUtils.getType(outputMessage))
-        .isEqualTo(DWNewsCreated.class.getName());
-    assertThat(CloudEventMessageUtils.getId(outputMessage)).isNotNull();
+    assertCloudEvent(outputMessage, DWNewsCreated.class, "id");
 
     DWNewsCreated payload = jsonMapper.readValue(outputMessage.getPayload(), DWNewsCreated.class);
-    assertThat(payload.id()).isEqualTo(dwNewsCreated.id());
-    assertThat(payload.titel()).isEqualTo(dwNewsCreated.titel());
+    assertThat(payload).isEqualTo(dwNewsCreated);
   }
 
   @Test
-  void testSendRAINewsCreated() throws IOException {
+  void testSendRAINewsCreated() {
     RAINewsCreated raiNewsCreated = new RAINewsCreated("id", "titolo");
-    newsEventEmitter.send(raiNewsCreated.id(), raiNewsCreated);
+
+    Message<NewsEvent> sentMessage = newsEventEmitter.send(raiNewsCreated.id(), raiNewsCreated);
+    assertThat(sentMessage).isNotNull();
+    assertThat(sentMessage.getPayload()).isEqualTo(raiNewsCreated);
+    assertThat(sentMessage.getHeaders().get(PARTITION_KEY)).isEqualTo("id");
 
     Message<byte[]> outputMessage = outputDestination.receive(0, BINDING_NAME);
-
-    MessageHeaders headers = outputMessage.getHeaders();
-    assertThat(headers.get(MessageHeaders.CONTENT_TYPE))
-        .isEqualTo(MediaType.APPLICATION_JSON_VALUE);
-    assertThat(headers.get(PARTITION_KEY)).isEqualTo("id");
-
-    assertThat(CloudEventMessageUtils.getSource(outputMessage)).isEqualTo(SOURCE_URI);
-    assertThat(CloudEventMessageUtils.getSpecVersion(outputMessage)).isEqualTo(VERSION_1_0);
-    assertThat(CloudEventMessageUtils.getType(outputMessage))
-        .isEqualTo(RAINewsCreated.class.getName());
-    assertThat(CloudEventMessageUtils.getId(outputMessage)).isNotNull();
+    assertCloudEvent(outputMessage, RAINewsCreated.class, "id");
 
     RAINewsCreated payload = jsonMapper.readValue(outputMessage.getPayload(), RAINewsCreated.class);
-    assertThat(payload.id()).isEqualTo(raiNewsCreated.id());
-    assertThat(payload.titolo()).isEqualTo(raiNewsCreated.titolo());
+    assertThat(payload).isEqualTo(raiNewsCreated);
   }
 
   private static final String BINDING_NAME = "news.events";
-  private static final String VERSION_1_0 = "1.0";
-  private static final URI SOURCE_URI = URI.create("https://spring.io/");
-  private static final String PARTITION_KEY = "partitionKey";
 }

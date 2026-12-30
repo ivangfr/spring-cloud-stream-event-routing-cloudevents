@@ -19,7 +19,7 @@ public class ErrorAttributesConfig {
       public Map<String, Object> getErrorAttributes(
           ServerRequest request, ErrorAttributeOptions options) {
         return super.getErrorAttributes(
-            request, options.including(Include.EXCEPTION, Include.MESSAGE, Include.BINDING_ERRORS));
+            request, options.including(Include.MESSAGE, Include.BINDING_ERRORS));
       }
     };
   }
